@@ -703,6 +703,7 @@ return 0; // All ok
 int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double SynchTrigPeriodAux,unsigned int NumQuBitsPerRunAux, double* FineSynchAdjValAux, unsigned long long int QPLAFutureTimePointNumber, bool QPLAFlagTestSynchAux){// Read the detected timestaps in four channels
 /////////////
 	try{
+		// Pending to incorporate QSFP laser detectors activation. TODO
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
 	SynchTrigPeriod=SynchTrigPeriodAux;// Histogram/Period value
 	NumQuBitsPerRun=NumQuBitsPerRunAux;
@@ -900,6 +901,8 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 		cout << "PRU0 interrupt poll error" << endl;
 	}
 
+	// Pending to incorporate QSFP laser detectors deactivation. TODO
+
 	// Freeing the semaphore is done in the proper line inside DDRdumpdata
 	//this->ManualSemaphore=false;
 	//this->ManualSemaphoreExtra=false;
@@ -921,6 +924,7 @@ return 0;// all ok
 
 int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAux,unsigned int NumberRepetitionsSignalAux,double* FineSynchAdjValAux,unsigned long long int QPLAFutureTimePointNumber, bool QPLAFlagTestSynchAux){ // Uses output pins to clock subsystems physically generating qubits or entangled qubits
 	try{
+		// Pending to incorporate QSFP lasers activation. TODO
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
 	SynchTrigPeriod=SynchTrigPeriodAux;// Histogram/Period value
 	NumberRepetitionsSignal=static_cast<unsigned int>(NumberRepetitionsSignalAux);// Number of repetitions to send signals
@@ -1151,6 +1155,8 @@ int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAu
 	this->ManualSemaphore=false;
 	this->ManualSemaphoreExtra=false;
 	this->release();
+	
+	// Pending to incorporate QSFP lasers deactivation. TODO
 
 	}
       catch (const std::exception& e) {

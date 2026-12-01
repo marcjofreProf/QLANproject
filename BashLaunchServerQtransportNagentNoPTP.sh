@@ -10,6 +10,8 @@ sudo systemctl stop haveged
 #sudo sysctl kernel.sched_rt_runtime_us=-1
 #sudo sysctl kernel.timer_migration=0
 
+# Pending to configure BBB pins and QSFP register for operation. TODO
+
 # Function to check for real-time kernel
 is_rt_kernel() {
   kernel_version=$(uname -r) # Get the kernel version
