@@ -11,6 +11,7 @@ sudo systemctl stop haveged
 #sudo sysctl kernel.timer_migration=0
 
 # Pending to configure BBB pins and QSFP register for operation. TODO
+./BashConfPinsQSFP.sh
 
 # Function to check for real-time kernel
 is_rt_kernel() {

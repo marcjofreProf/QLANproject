@@ -37,6 +37,9 @@ Script for PRU real-time handling
 #include <sys/mman.h>
 #include <prussdrv.h>
 #include <pruss_intc_mapping.h>
+
+#include "QsfpI2c.h" // QSFP: minimal I2C control for laser (Tx) and detector (Rx) on/off.
+
 #define PRU_Operation_NUM 0 // PRU operation and handling with PRU0
 #define PRU_Signal_NUM 1 // Signals PINS with PRU1
 /******************************************************************************
@@ -75,7 +78,12 @@ void* exploringBB::GPIO::pru_int = nullptr;// Define and initialize
 unsigned int* exploringBB::GPIO::sharedMem_int = nullptr;// Define and initialize
 unsigned int* exploringBB::GPIO::pru0dataMem_int = nullptr;// Define and initialize
 unsigned int* exploringBB::GPIO::pru1dataMem_int = nullptr;// Define and initialize
-int exploringBB::GPIO::mem_fd = -1;// Define and initialize 
+int exploringBB::GPIO::mem_fd = -1;// Define and initialize
+
+// QSFP: one global I2C handle. Opened once, lives for the process.
+// Non-fatal if /dev/i2c-2 is missing (qsfp_ok stays false).
+static QsfpI2c g_qsfp;
+static bool    g_qsfp_ok = false;
 /**
  *
  * @param number The GPIO number for the BBB
@@ -229,6 +237,15 @@ GPIO::GPIO(){// Redeclaration of constructor GPIO when no argument is specified
 	  ///////////////////////////////////////////////////////
 	//this->setMaxRrPriority();// for the main instance. But it stalls operation in RealTime kernel.
 	//////////////////////////////////////////////////////////
+
+	// QSFP: bring up I2C and leave the module with lasers OFF, detectors OFF.
+    g_qsfp_ok = g_qsfp.ok();
+    if (g_qsfp_ok) {
+        g_qsfp.laser_off();      // TX all 4 lasers disabled
+        g_qsfp.detector_off();   // RX all 4 detectors disabled
+    } else {
+        cout << "GPIO::[QSFP] /dev/i2c-2 not available; laser/detector control disabled\n";
+    }
 }
 
 int GPIO::InitAgentProcess(){
@@ -704,6 +721,10 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 /////////////
 	try{
 		// Pending to incorporate QSFP laser detectors activation. TODO
+	if (g_qsfp_ok){
+        g_qsfp.detector_on();   // RX all 4 detectors enabled
+    //    sleep(0.5);
+    }
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
 	SynchTrigPeriod=SynchTrigPeriodAux;// Histogram/Period value
 	NumQuBitsPerRun=NumQuBitsPerRunAux;
@@ -902,7 +923,10 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 	}
 
 	// Pending to incorporate QSFP laser detectors deactivation. TODO
-
+	if (g_qsfp_ok){
+        g_qsfp.detector_off();   // RX all 4 detectors disabled
+    //    sleep(0.5);
+    }
 	// Freeing the semaphore is done in the proper line inside DDRdumpdata
 	//this->ManualSemaphore=false;
 	//this->ManualSemaphoreExtra=false;
@@ -925,6 +949,10 @@ return 0;// all ok
 int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAux,unsigned int NumberRepetitionsSignalAux,double* FineSynchAdjValAux,unsigned long long int QPLAFutureTimePointNumber, bool QPLAFlagTestSynchAux){ // Uses output pins to clock subsystems physically generating qubits or entangled qubits
 	try{
 		// Pending to incorporate QSFP lasers activation. TODO
+	if (g_qsfp_ok){
+        g_qsfp.laser_on();   // TX all 4 lasers enabled
+    //    sleep(0.5);
+    }
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
 	SynchTrigPeriod=SynchTrigPeriodAux;// Histogram/Period value
 	NumberRepetitionsSignal=static_cast<unsigned int>(NumberRepetitionsSignalAux);// Number of repetitions to send signals
@@ -1157,7 +1185,10 @@ int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAu
 	this->release();
 	
 	// Pending to incorporate QSFP lasers deactivation. TODO
-
+	if (g_qsfp_ok){
+        g_qsfp.laser_off();   // TX all 4 lasers disabled
+    //    sleep(0.5);
+    }
 	}
       catch (const std::exception& e) {
 	// Handle the exception
@@ -2404,6 +2435,10 @@ GPIO::~GPIO() { // Destructor
 	//fclose(outfile); 
 	prussdrv_exit();
 	close(tfd);// close the time descriptor
+	if (g_qsfp_ok) { // Disable lasers and detectors QSFP
+        g_qsfp.laser_off();      // TX all 4 lasers disabled
+        g_qsfp.detector_off();   // RX all 4 detectors disabled
+    }
 	//munmap(ddrMem, 0x0FFFFFFF);
 	//close(mem_fd); // Device
 	//if(munmap(pru_int, PRU_LEN)) {
