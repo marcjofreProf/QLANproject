@@ -10,6 +10,7 @@
 #define LASTSHAREDRAM 11996 //12000-4 // Address of the last position of the shared RAM
 // Length of acquisition:
 #define RECORDS 1964 // readings and it matches in the host c++ script. Not really used because updated from cpp host
+#define SKIPCOUNT 1024 // Number of valid initial rising-edge detections to skip before recording
 #define EXITCOUNTER 0x007FFFFF // almost 10 seconds (since there are many default instructions for each iteration). Very important to be short enough (given the rate of timetags) so that the host code does not try to read the stored timetags before this script finishing (otherwise halting issues)
 
 // *** LED routines, so that LED USR0 can be used for some simple debugging
@@ -38,6 +39,7 @@
 // r5 reserved for holding the DWT_CYCCNT count value
 // r6 reserved because detected channels are concatenated with r5 in the write to SHARED RAM
 // r7 reserved for 0 value (zeroing registers)
+// r8 reserved for skipping initial detections
 
 // r10 is arbitrary used for operations
 
@@ -172,6 +174,7 @@ DWTSTART:
 	SET		r2.t3
 	SBBO	r2.b0, r12, 0, 1 // Enables DWT_CYCCNT
 	LDI		r1, 4 //MOV	r1, 0  // reset r1 address to point at the beggining of PRU shared RAM
+	MOV		r8, SKIPCOUNT    // Reload skip counter for every burst (supports > 65535)
 	MOV 	r20, EXITCOUNTER // Maximum value to start with to exit if nothing happens
 CMDSEL:// Identify the command number to generate the mask of interest for checking detections
 	QBEQ	QUADDET1, r0.b0, 1 // 1 command is detect signals first lower quad group channel
@@ -257,24 +260,27 @@ COINCWINLOOP:
 ENDCOINCWIN:
 	AND		r6, r6, r11 // Mask to make sure there are no other info
 	QBEQ 	WAIT_FOR_EVENT, r6, 0 // Do not lose time with the below if there are no detections
-// Remove condition for starting or ending with a 0 POSTZERO:	// Give another chance to detect a zero to increase true counts (and even coincidences)
-// Remove condition for starting or ending with a 0	// Second measure what whould be zero (for edge detection)
-// Remove condition for starting or ending with a 0	MOV		r23.w2, r30.w0 // This wants to be zeros for edge detection to read the isolated ones in the other (bits 15 and 14) - also the time to read might be larger since using PRU1 pinouts. Limits the pulse rate to 50 MHz. Takes a lot of time and so it is skew with respect the bits from r31
-// Remove condition for starting or ending with a 0	MOV 	r23.w0, r31.w0 // This wants to be zeros for edge detection (bits 15, 14 and 7 to 0)	
-// Remove condition for starting or ending with a 0	AND		r16, r16, r23// Combine the two measurements
-// Remove condition for starting or ending with a 0	// End post zero
+//POSTZERO:	// Give another chance to detect a zero in teh falling edge to increase true counts (and even coincidences)// Remove condition for starting or ending with a 0
+//	MOV		r23.w2, r30.w0 // This wants to be zeros for edge detection to read the isolated ones in the other (bits 15 and 14) - also the time to read might be larger since using PRU1 pinouts. Limits the pulse rate to 50 MHz. Takes a lot of time and so it is skew with respect the bits from r31.// Remove condition for starting or ending with a 0
+//	MOV 	r23.w0, r31.w0 // This wants to be zeros for edge detection (bits 15, 14 and 7 to 0). // Remove condition for starting or ending with a 0
+//	AND		r16, r16, r23// Combine the two measurements. // Remove condition for starting or ending with a 0	
 COMBINATIONEDGE:
-// Remove condition for starting or ending with a 0	AND		r16, r16, r11 // Mask to make sure there are no other info
+	AND		r16, r16, r11 // Mask to make sure there are no other info// Remove condition for starting or ending with a 0
 	// Combining all reading pins - for isolated ones in the other (bits 15 and 14)
-// Remove condition for starting or ending with a 0	LSR		r17.b1, r16.b3, 2
+	LSR		r17.b1, r16.b3, 2// Remove condition for starting or ending with a 0
 	LSR		r18.b1, r6.b3, 2
-// Remove condition for starting or ending with a 0	OR		r16, r16, r17// Combine the registers
+	OR		r16, r16, r17// Combine the registers // Remove condition for starting or ending with a 0
 	OR		r6, r6, r18// Combine the registers
 	// Edge detection with the pins of interest. It can be extended to all pins reading
-// Remove condition for starting or ending with a 0	NOT		r16, r16 //NOT r16.w0, r16.w0 // 0s converted to 1s. This step can be placed here to increase chances of detection.	
-// Remove condition for starting or ending with a 0	AND		r6, r6, r16 //AND r6.w0, r6.w0, r16.w0 // Only does complying with a rising edge
+	NOT		r16, r16 //NOT r16.w0, r16.w0 // 0s converted to 1s. This step can be placed here to increase chances of detection.	// Remove condition for starting or ending with a 0
+	AND		r6, r6, r16 //AND r6.w0, r6.w0, r16.w0 // Only does complying with a rising edge// Remove condition for starting or ending with a 0	
 CHECKDET:		
 	QBEQ 	WAIT_FOR_EVENT, r6, 0//QBEQ 	WAIT_FOR_EVENT, r6.w0, 0 //all the b0 above can be converted to w0 to capture more channels, but then in the channel tag recorded has to be increaed and appropiatelly handled in c++ (also the number of tags per run has to be reduced)
+	// Skip the first SKIPCOUNT valid rising-edge detections
+	QBEQ	RECORDDET, r8, 0 // Once r8 hits 0, proceed to timestamp and store
+	SUB		r8, r8, 1        // Otherwise decrement skip counter...
+	JMP		WAIT_FOR_EVENT   // ...and wait for next edge without incrementing r1 or decrementing r4
+RECORDDET:
 	// If the program reaches this point, at least one of the bits is high
 	LBBO	r5, r13, 0, 4 // Read the value of DWT_CYCNT. Very important to reduce jitter
 TIMETAG:

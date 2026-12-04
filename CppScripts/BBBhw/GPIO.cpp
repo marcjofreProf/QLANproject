@@ -241,8 +241,8 @@ GPIO::GPIO(){// Redeclaration of constructor GPIO when no argument is specified
 	// QSFP: bring up I2C and leave the module with lasers OFF, detectors OFF.
     g_qsfp_ok = g_qsfp.ok();
     if (g_qsfp_ok) {
-        g_qsfp.laser_off();      // TX all 4 lasers disabled
-        g_qsfp.detector_off();   // RX all 4 detectors disabled
+        g_qsfp.laser_off();      // TX all 4 lasers disabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
+        g_qsfp.detector_off();   // RX all 4 detectors disabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
     } else {
         cout << "GPIO::[QSFP] /dev/i2c-2 not available; laser/detector control disabled\n";
     }
@@ -722,7 +722,7 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 	try{
 		// Pending to incorporate QSFP laser detectors activation. TODO
 	if (g_qsfp_ok){
-        g_qsfp.detector_on();   // RX all 4 detectors enabled
+        g_qsfp.detector_on();   // RX all 4 detectors enabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
     //    sleep(0.5);
     }
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
@@ -924,7 +924,7 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 
 	// Pending to incorporate QSFP laser detectors deactivation. TODO
 	if (g_qsfp_ok){
-        g_qsfp.detector_off();   // RX all 4 detectors disabled
+        g_qsfp.detector_off();   // RX all 4 detectors disabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
     //    sleep(0.5);
     }
 	// Freeing the semaphore is done in the proper line inside DDRdumpdata
@@ -950,7 +950,7 @@ int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAu
 	try{
 		// Pending to incorporate QSFP lasers activation. TODO
 	if (g_qsfp_ok){
-        g_qsfp.laser_on();   // TX all 4 lasers enabled
+        g_qsfp.laser_on();   // TX all 4 lasers enabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
     //    sleep(0.5);
     }
 	this->QPLAFlagTestSynch=QPLAFlagTestSynchAux;
@@ -1186,7 +1186,7 @@ int GPIO::SendTriggerSignals(int QuadEmitDetecSelecAux, double SynchTrigPeriodAu
 	
 	// Pending to incorporate QSFP lasers deactivation. TODO
 	if (g_qsfp_ok){
-        g_qsfp.laser_off();   // TX all 4 lasers disabled
+        g_qsfp.laser_off();   // TX all 4 lasers disabled. // It takes some time to turn on (maybe hundreds of millisecond). Therefore, they might to be always on!
     //    sleep(0.5);
     }
 	}
