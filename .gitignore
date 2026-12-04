@@ -2,4 +2,5 @@
 ./PRUdata/ClientRawStoredQubitsNode
 ./PRUdata/ServerRawStoredQubitsNode
 ./PRUdata/DealerRawStoredQubitsNode
+.qlan_env/
 .ipynb_checkpoints/
