@@ -10,7 +10,7 @@
 #define LASTSHAREDRAM 11996 //12000-4 // Address of the last position of the shared RAM
 // Length of acquisition:
 #define RECORDS 1964 // readings and it matches in the host c++ script. Not really used because updated from cpp host
-#define SKIPCOUNT 1024 // Number of valid initial rising-edge detections to skip before recording
+#define SKIPCOUNT 8192 // Number of valid initial rising-edge detections to skip before recording
 #define EXITCOUNTER 0x007FFFFF // almost 10 seconds (since there are many default instructions for each iteration). Very important to be short enough (given the rate of timetags) so that the host code does not try to read the stored timetags before this script finishing (otherwise halting issues)
 
 // *** LED routines, so that LED USR0 can be used for some simple debugging

@@ -1216,7 +1216,7 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 					long long int SmallOffsetDriftArrayAux[static_cast<int>(RawTotalCurrentNumRecordsQuadCh[iQuadChIter])]={0};
 					long long int IndependentSmallOffsetDriftAux[4]={0}; // For each independent channel
 					if (UseAllTagsForEstimation){						
-						long long int CheckChOffsetCorrectionArray[4][RawTotalCurrentNumRecordsQuadCh[SpecificQuadChDet]]={0}; // Stores the computed offset independently for each channel
+						long long int CheckChOffsetCorrectionArray[4][RawTotalCurrentNumRecordsQuadCh[iQuadChIter]]={0}; // Stores the computed offset independently for each channel
 						long long int CheckChOffsetCorrection[4]={0};
 						unsigned int CheckChOffsetCorrectionIter[4]={0};
 						unsigned int CheckChOffsetCorrectionIterMinCheckCalc=static_cast<long long int>(0.01*MaxNumQuBitsPerRun);
