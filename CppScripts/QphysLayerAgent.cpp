@@ -1262,7 +1262,8 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 						if (CheckChOffsetCorrectionIterMinCheckIter>=CheckChOffsetCorrectionIterMinCheck){
 							cout << "QPLA::SmallDriftContinuousCorrection Potentially GPIO pins connection order is wrong or too much jitter on iQuadChIter: " << iQuadChIter <<" Check!!!" << endl;
 						}
-					  SmallOffsetDriftAux=LLIMeanFilterSubArray(SmallOffsetDriftArrayAux,static_cast<int>(RawTotalCurrentNumRecordsQuadCh[iQuadChIter]));//LLIMedianFilterSubArray(SmallOffsetDriftArrayAux,static_cast<int>(RawTotalCurrentNumRecordsQuadCh[iQuadChIter])); // Median averaging
+					  //SmallOffsetDriftAux=LLIMeanFilterSubArray(SmallOffsetDriftArrayAux,static_cast<int>(RawTotalCurrentNumRecordsQuadCh[iQuadChIter]));//
+					  SmallOffsetDriftAux=LLIMedianFilterSubArray(SmallOffsetDriftArrayAux,static_cast<int>(RawTotalCurrentNumRecordsQuadCh[iQuadChIter])); // Median averaging
 					  // For each independent channel
 					  cout << "QPLA::iQuadChIter: " << iQuadChIter << endl; // To be commented
 					  cout << "QPLA::SmallOffsetDriftAux: " << SmallOffsetDriftAux << endl; // To be commented out
@@ -1513,7 +1514,7 @@ if (FirstQPLACalcStats==true){// First time. Hence, acquire the normalization va
 	}
 }
 // Floor to the nearest point
-FirstQPLAtimeTagNorm=floor(FirstQPLAtimeTagNorm/(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux)))*(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux));
+FirstQPLAtimeTagNorm=FirstQPLAtimeTagNorm/(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux))*(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux));
 
 //Actual normalization of Time taggs to the normalization value
 for(int iQuadChIter=0;iQuadChIter<QuadNumChGroups;iQuadChIter++){
