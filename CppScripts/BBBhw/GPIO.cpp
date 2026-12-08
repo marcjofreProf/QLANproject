@@ -277,9 +277,9 @@ this->valueSemaphore=0; // Make sure it stays at 0
 // https://stackoverflow.com/questions/61493121/when-can-memory-order-acquire-or-memory-order-release-be-safely-removed-from-com
 // https://medium.com/@pauljlucas/advanced-thread-safety-in-c-4cbab821356e
 //int oldCount;
-	//unsigned long long int ProtectionSemaphoreTrap=0;
-	bool valueSemaphoreExpected=true;
+	//unsigned long long int ProtectionSemaphoreTrap=0;	
 	while(true){
+		bool valueSemaphoreExpected=true;
 	//oldCount = this->valueSemaphore.load(std::memory_order_acquire);
 	//if (oldCount > 0 && this->valueSemaphore.compare_exchange_strong(oldCount,oldCount-1,std::memory_order_acquire)){
 		//ProtectionSemaphoreTrap++;
