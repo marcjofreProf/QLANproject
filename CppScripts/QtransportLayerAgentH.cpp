@@ -110,32 +110,16 @@ void* QTLAH::AgentProcessStaticEntryPoint(void* c){// Not really used
 
 
 void QTLAH::acquire() {
-/*
-bool CheckAquire = !valueSemaphore.compare_exchange_strong(this->valueSemaphoreExpected, 0,std::memory_order_acquire);
-while (CheckAquire);
-this->valueSemaphoreExpected=1; // Make sure it stays at 1
-this->valueSemaphore=0; // Make sure it stays at 0
-
-// Notify any waiting threads
-std::atomic_thread_fence(std::memory_order_release);
-std::this_thread::yield();
-*/
-/*
-while(valueSemaphore==0);
-this->valueSemaphore=0; // Make sure it stays at 0
-*/
-// https://stackoverflow.com/questions/61493121/when-can-memory-order-acquire-or-memory-order-release-be-safely-removed-from-com
-// https://medium.com/@pauljlucas/advanced-thread-safety-in-c-4cbab821356e
-//int oldCount;
-	//unsigned long long int ProtectionSemaphoreTrap=0;
+// Lock: 'expected' must be re-initialised on EVERY attempt (compare_exchange overwrites it on failure)
+	unsigned int spins=0;
 	while(true){
-		bool valueSemaphoreExpected=true;
-		if (this->valueSemaphore.compare_exchange_strong(valueSemaphoreExpected,false,std::memory_order_acquire)){	
+		bool expected=true;
+		if (this->valueSemaphore.compare_exchange_strong(expected,false,std::memory_order_acquire)){
 			break;
 		}
-		// Yield execution to allow Python/Jupyter threads to run
-    std::this_thread::yield();
-	}	
+		if (++spins<200){std::this_thread::yield();} // short wait: just yield
+		else{std::this_thread::sleep_for(std::chrono::microseconds(100));} // long wait: do not burn a core
+	}
 }
 
 void QTLAH::release() {
