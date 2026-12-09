@@ -112,13 +112,13 @@ void* QTLAH::AgentProcessStaticEntryPoint(void* c){// Not really used
 void QTLAH::acquire() {
 // Lock: 'expected' must be re-initialised on EVERY attempt (compare_exchange overwrites it on failure)
 	unsigned int spins=0;
+	bool expected=true;
 	while(true){
-		bool expected=true;
 		if (this->valueSemaphore.compare_exchange_strong(expected,false,std::memory_order_acquire)){
 			break;
 		}
-		if (++spins<1){std::this_thread::yield();} // short wait: just yield
-		else{std::this_thread::sleep_for(std::chrono::microseconds(10));expected=true;} // long wait: do not burn a core
+		if (++spins<1){std::this_thread::yield();expected=true;} // short wait: just yield
+		else{std::this_thread::sleep_for(std::chrono::microseconds(10));expected=false;} // long wait: do not burn a core
 	}
 }
 
