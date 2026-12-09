@@ -273,13 +273,12 @@ bool GPIO::setMaxRrPriority(int PriorityValAux){// For rapidly handling interrup
 void GPIO::acquire() {
 // Lock: 'expected' must be re-initialised on EVERY attempt (compare_exchange overwrites it on failure)
 	unsigned int spins=0;
+	bool expected=true;
 	while(true){
-		bool expected=true;
 		if (this->valueSemaphore.compare_exchange_strong(expected,false,std::memory_order_acquire)){
 			break;
 		}
-		if (++spins<200){std::this_thread::yield();} // short wait: just yield
-		else{std::this_thread::sleep_for(std::chrono::microseconds(100));} // long wait: do not burn a core
+		std::this_thread::yield(); // short wait: just yield
 	}
 }
 
