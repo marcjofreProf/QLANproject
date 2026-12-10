@@ -1598,7 +1598,9 @@ int QTLAH::WaitUntilActiveActionFreePreLock(char* ParamsCharArrayArg, int nChara
 						this->ProcessNewMessage();
 						this->m_pause(); // After procesing the request, pass to paused state
 					}
+					this->release();
 					this->RelativeNanoSleepWait((unsigned long long int)(WaitTimeAfterMainWhileLoop));// Wait a few nanoseconds for other processes to enter
+					this->acquire();
 				}
 				//this->release();
 				//cout << "Host " << this->IPaddressesSockets[2] << " Exited release 1" << endl;
