@@ -10,7 +10,7 @@
 %}
 %include "numpy.i"
 %init %{
-import_array();
+if (_import_array() < 0) { PyErr_Print(); PyErr_SetString(PyExc_ImportError, "numpy.core.multiarray failed to import"); return -1; }
 %}
 %apply (int* IN_ARRAY1, int DIM1) {(int* ParamsIntArray, int nIntarray)};// Follow the structure in c++ arguments
 %apply (float* IN_ARRAY1, int DIM1) {(float* ParamsFloatArray, int nFloatarray)};// Follow the structure in c++ arguments
