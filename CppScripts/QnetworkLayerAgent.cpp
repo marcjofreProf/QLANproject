@@ -41,7 +41,7 @@ void QNLA::acquire() {
 			break;
 		}
 		if (++spins<1){std::this_thread::yield();expected=true;} // short wait: just yield
-		else{std::this_thread::sleep_for(std::chrono::microseconds(10));expected=false;} // long wait: do not burn a core
+		else{std::this_thread::sleep_for(std::chrono::microseconds(50));expected=false;} // long wait: do not burn a core
 	}
 }
  
