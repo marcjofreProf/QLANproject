@@ -31,7 +31,7 @@ Agent script for Quantum Physical Layer
 // Semaphore
 #include <atomic>
 // time points
-#define WaitTimeToFutureTimePoint 699000000 // Max 999999999. It is the time barrier to try to achieve synchronization. Considered nanoseconds (it can be changed on the transformation used)
+#define WaitTimeToFutureTimePoint 499000000 // Max 999999999. It is the time barrier to try to achieve synchronization. Considered nanoseconds (it can be changed on the transformation used)
 #define UTCoffsetBarrierErrorThreshold 37000000000 // Some BBB when synch with linuxPTP have an error on the UTC offset with respect TAI. Remove this sistemic offset and announce it!
 // Mathematical calculations
 #include <cmath>
@@ -88,14 +88,12 @@ QPLA::QPLA() {// Constructor
 ////////////////////////////////////////////////////////
 void QPLA::acquire() {
 // Lock: 'expected' must be re-initialised on EVERY attempt (compare_exchange overwrites it on failure)
-	unsigned int spins=0;
-	bool expected=true;
+		bool expected=true;
 	while(true){
 		if (this->valueSemaphore.compare_exchange_strong(expected,false,std::memory_order_acquire)){
 			break;
 		}
-		if (++spins<1){std::this_thread::yield();expected=true;} // short wait: just yield
-		else{std::this_thread::sleep_for(std::chrono::microseconds(10));expected=false;} // long wait: do not burn a core
+		std::this_thread::yield(); // short wait: just yield
 	}
 }
 

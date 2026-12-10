@@ -49,7 +49,6 @@ QTLAN::QTLAN(int numberSessions) { // Constructor
 ///////////////////////////////////////////////////
 void QTLAN::acquire() {
 // Lock: 'expected' must be re-initialised on EVERY attempt (compare_exchange overwrites it on failure)
-	unsigned int spins=0;
 	bool expected=true;
 	while(true){
 		if (this->valueSemaphore.compare_exchange_strong(expected,false,std::memory_order_acquire)){
