@@ -113,7 +113,6 @@ INITIATIONS:// This is only run once
 	LDI 	r5, 0 // Initialize for the first time r5
 	LDI		r6, 0 // Initialization
 	LDI		r16, 0 // Initialization
-	LDI		r23, 0 // Initialization
 	LDI		r1, 4 //MOV	r1, 0  // reset r1 address to point at the beggining of PRU shared RAM
 	MOV		r4, RECORDS // This will be the loop counter to read the entire set of data
 	// Initializations for faster execution
