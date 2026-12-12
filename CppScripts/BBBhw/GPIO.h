@@ -233,7 +233,10 @@ private:// Variables
 	unsigned int NumberRepetitionsSignal=32768;//8192// Sets the equivalent MTU (Maximum Transmission Unit) for quantum (together with the clock time) - it could be named Quantum MTU. The larger, the more stable the hardware clocks to not lose the periodic synchronization while emitting.
 	// For the synchronization protocol (at the begging or during operation) it sets the timetagging window to 1 for maximum synchronization resolution.
 	// Account that the effective value of the coincidence time window doubles because in the PRU it takes to clock cycles
-	unsigned int TTGcoincWin=1; // Wathc out because it can add glitches and rebounces in other channels. // Minimum value 1 (if 1, no coincidence window applied). It is the number of passes (trials). Whatch out, it introduces temporal timetagging jitter.
+	unsigned int TTGcoincWin=1; // Watch out because it can add glitches and rebounces in other channels. // Minimum value 1 (if 1, no coincidence window applied). It is the number of passes (trials). Whatch out, it introduces temporal timetagging jitter.
+	unsigned int TTGcoincWinRegular=3; // Never ever 0! Coincidence window in regular operation (not synch). 1 = no window; each count adds about 25 ns
+	unsigned int TTGmergeWin=1;        // Synch: 1
+	unsigned int TTGmergeWinRegular=2; // Regular operation: 2 or 3. Never 0
 	unsigned int NumQuBitsPerRun=1964; // Really defined in GPIO.h. Max 1964 for 12 input pins. 2048 for 8 input pins. Given the shared PRU memory size (discounting a 0x200 offset)
 	int retInterruptsPRU1;
 	int WaitTimeInterruptPRU1=7500000; // In microseconds. Signal generation

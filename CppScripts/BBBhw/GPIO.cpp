@@ -157,6 +157,7 @@ GPIO::GPIO(){// Redeclaration of constructor GPIO when no argument is specified
 	pru0dataMem_int[2]=static_cast<unsigned int>(this->GuardPeriod);// Indicate period of the sequence signal, so that it falls correctly and is picked up by the Signal PRU. Link between system clock and PRU clock. It has to be a power of 2
 	pru0dataMem_int[3]=static_cast<unsigned int>(1);
 	pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWin); // set coincidence window length
+	pru0dataMem_int[5]=static_cast<unsigned int>(this->TTGmergeWin); // merge window length
 	//if (prussdrv_exec_program(PRU_Operation_NUM, "./CppScripts/BBBhw/PRUassTaggDetScript.bin") == -1){
 	//	if (prussdrv_exec_program(PRU_Operation_NUM, "./BBBhw/PRUassTaggDetScript.bin") == -1){
 	//		perror("prussdrv_exec_program non successfull writing of PRUassTaggDetScript.bin");
@@ -864,7 +865,10 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 
 	// Different time tagging window size, when synching with respect normal operation.
 	if (QPLAFlagTestSynchAux==true){pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWin);}// Minimum width for the timetagging coincidence window, to have accuracy
-	else{pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWin);} // set coincidence window length
+	else{pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWinRegular);} // set coincidence window length
+
+	if (QPLAFlagTestSynchAux==true){pru0dataMem_int[5]=static_cast<unsigned int>(this->TTGmergeWin);}
+	else{pru0dataMem_int[5]=static_cast<unsigned int>(this->TTGmergeWinRegular);}
 
 	// Sleep barrier to synchronize the different nodes at this point, so the below calculations and entry times coincide
 	requestCoincidenceWhileWait=CoincidenceSetWhileWait();
