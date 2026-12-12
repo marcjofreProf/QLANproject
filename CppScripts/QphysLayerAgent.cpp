@@ -1339,6 +1339,7 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 				  		SmallOffsetDriftAuxArray[iQuadChIter][CurrentSpecificLinkMultiple][i+1]=SmallOffsetDriftAuxArray[iQuadChIter][CurrentSpecificLinkMultiple][0];// Set all to an initial value to avoidglitches at the beggining
 				  	}
 				  	NonInitialReferencePointSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]=true;// Update value, so that it is not run again	
+				  	prevSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]=-SmallOffsetDriftAux;// Seed the derivative so the first run has no spurious kick
 				  }
 				  SmallOffsetDriftAux=LLIMedianFilterSubArray(SmallOffsetDriftAuxArray[iQuadChIter][CurrentSpecificLinkMultiple],NumSmallOffsetDriftAux);// Median filter	//LLIMedianFilterSubArray(SmallOffsetDriftAuxArray[iQuadChIter][CurrentSpecificLinkMultiple],NumSmallOffsetDriftAux);// Median filter				  
 				  SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]=0*oldSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]-SmallOffsetDriftAux;// Update value
@@ -1351,7 +1352,7 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 				  }
 
 				  // Implement PID
-				  SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]+=SmallOffsetDriftAux; // Integral value of the PID
+				  SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]-=SmallOffsetDriftAux; // Integral value of the PID
 				  if (LLIMultFactorEffSynchPeriod==4){// When using histogram analysis
 						if (SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]<0){
 							SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]=-((LLIMultFactorEffSynchPeriod*LLIHistPeriodicityHalfAux-SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple])%(LLIMultFactorEffSynchPeriod*LLIHistPeriodicityAux)-(LLIMultFactorEffSynchPeriod*LLIHistPeriodicityHalfAux));
@@ -1372,8 +1373,12 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 				  //cout << "QPLA::SmallDriftContinuousCorrection PID Integral SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]: " << SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple] << endl;
 				  // Update information to the other node about synch parameters				  
 				  if (CurrentSpecificLinkAux>-1 && ApplyPIDOffsetContinuousCorrection==true){
+				  	long long int LLIDerivWrapHalf=LLIMultFactorEffSynchPeriod*LLIHistPeriodicityHalfAux;
+						long long int LLIDerivWrapFull=LLIMultFactorEffSynchPeriod*LLIHistPeriodicityAux;
+						long long int dSmallOffsetDriftPerLink=((SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]-prevSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]+LLIDerivWrapHalf)%LLIDerivWrapFull+LLIDerivWrapFull)%LLIDerivWrapFull-LLIDerivWrapHalf;// Wrapped change of the error since the last run
+						prevSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]=SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple];
 				  	// Implement PID
-				  	double SmallOffsetDriftPerLinkPIDvalAux=SplitEmitReceiverSmallOffsetDriftPerLinkP*static_cast<double>(SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple])+SplitEmitReceiverSmallOffsetDriftPerLinkI*static_cast<double>(SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple])+SplitEmitReceiverSmallOffsetDriftPerLinkD*static_cast<double>(-SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]+oldSmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple]);
+				  	double SmallOffsetDriftPerLinkPIDvalAux=SplitEmitReceiverSmallOffsetDriftPerLinkP*static_cast<double>(SmallOffsetDriftPerLink[iQuadChIter][CurrentSpecificLinkMultiple])+SplitEmitReceiverSmallOffsetDriftPerLinkI*static_cast<double>(SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple])+SplitEmitReceiverSmallOffsetDriftPerLinkD*static_cast<double>(dSmallOffsetDriftPerLink);
 				  	
 				  	EffectiveSplitEmitReceiverSmallOffsetDriftPerLink=SplitEmitReceiverSmallOffsetDriftPerLink;
 				  	if (CurrentSpecificLink>=0 and numCurrentEmitReceiveIP==1 and SynchNetworkParamsLink[CurrentSpecificLink][2]>0.0 and FlagTestSynch==false){// This corresponds to RequestQubits Node to node or SendEntangled. The receiver always performs correction, so does not matter for the sender since they are zeroed
