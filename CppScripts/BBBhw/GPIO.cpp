@@ -368,7 +368,7 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 	//this->NextSynchPRUcorrection=static_cast<unsigned int>(static_cast<unsigned int>((static_cast<unsigned long long int>(this->PRUoffsetDriftError)+0*static_cast<unsigned long long int>(LostCounts))%iepPRUtimerRange32bits));
 	this->NextSynchPRUcorrection=static_cast<unsigned int>(0);// Resetting to 0
 	this->NextSynchPRUcommand=static_cast<unsigned int>(11); // set command 11, do absolute correction
-	while(true){
+	while(!this->StopSynchThread.load()){
 		//clock_nanosleep(CLOCK_REALTIME,TIMER_ABSTIME,&requestWhileWait,NULL);
 		//if (this->ManualSemaphoreExtra==false){	
 		// In C++, when evaluating a compound condition with && (logical AND), the expressions are evaluated from left to right, and the evaluation stops as soon as the result is determined.
@@ -464,7 +464,7 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 				if (this->PRUcurrentTimerValWrap<=this->PRUcurrentTimerValOldWrap){this->PRUcurrentTimerVal=this->PRUcurrentTimerValWrap+(static_cast<double>(iepPRUtimerRange32bits)-this->PRUcurrentTimerValOldWrap);}
 				else{this->PRUcurrentTimerVal=this->PRUcurrentTimerValWrap;}
 
-				if (this->PRUcurrentTimerValWrapLong<=this->PRUcurrentTimerValOldWrapLong){this->PRUcurrentTimerValLong=this->PRUcurrentTimerValWrapLong+(static_cast<double>(iepPRUtimerRange32bits)-this->PRUcurrentTimerValOldWrapLong);}
+				if (this->PRUcurrentTimerValWrapLong<=this->PRUcurrentTimerValOldWrapLong){this->PRUcurrentTimerValLong=this->PRUcurrentTimerValWrapLong+static_cast<double>(iepPRUtimerRange32bits);}
 				else{this->PRUcurrentTimerValLong=this->PRUcurrentTimerValWrapLong;}
 
 				this->QPLAFutureTimePointOld=this->TimePointClockCurrentSynchPRU1future;// update value
@@ -865,7 +865,7 @@ int GPIO::ReadTimeStamps(int iIterRunsAux,int QuadEmitDetecSelecAux, double Sync
 	// Different time tagging window size, when synching with respect normal operation.
 	if (QPLAFlagTestSynchAux==true){pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWin);}// Minimum width for the timetagging coincidence window, to have accuracy
 	else{pru0dataMem_int[4]=static_cast<unsigned int>(this->TTGcoincWinRegular);} // set coincidence window length
-	
+
 	// Sleep barrier to synchronize the different nodes at this point, so the below calculations and entry times coincide
 	requestCoincidenceWhileWait=CoincidenceSetWhileWait();
 	clock_nanosleep(CLOCK_REALTIME,TIMER_ABSTIME,&requestCoincidenceWhileWait,NULL); // Synch barrier. So that SendTriggerSignals and ReadTimeStamps of the different nodes coincide	
@@ -2418,7 +2418,8 @@ int GPIO::DisablePRUs(){
 
 GPIO::~GPIO() { // Destructor
 //	this->unexportGPIO();
-	this->threadRefSynch.join();
+	this->StopSynchThread.store(true);
+	if (this->threadRefSynch.joinable()){this->threadRefSynch.join();}
 	this->KillcodePRUs();
 	this->DisablePRUs();
 	//fclose(outfile); 
