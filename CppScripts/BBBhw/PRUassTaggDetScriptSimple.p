@@ -59,7 +59,6 @@
 
 // r22 is reserved for periodic offset and frequency correction
 // r23 is reserved for second try for zero detection in the edge detector
-// r24 is reserved for merging detection edges into a single timestamps
 
 //// If using IET timer (potentially adjusted to synchronization protocols)
 // We can use Constant table pointers C26
@@ -216,7 +215,6 @@ PERIODICOFFSET: // Neutralizing hardware clock relative frequency difference and
 	LBCO	r22, CONST_PRUDRAM, 12, 4 // Read from PRU RAM periodic offset correction
 	// Do final loadings of parameters for operation. For instance the coincidence window length
 	LBCO	r21, CONST_PRUDRAM, 16, 4 // Read from PRU RAM the coincidence window length
-	LBCO	r24, CONST_PRUDRAM, 20, 4 // Read from PRU RAM the merge window length (must be >=1)
 ABSSYNCH:	// From this point synchronization is very important. If the previous operations takes longer than the period below to synch, in the cpp script it can be added some extra periods to compensate for frequency relative offset
 	LBCO	r0, CONST_IETREG, 0xC, 4//LBCO	r0, CONST_IETREG, 0xC, 4//LBBO	r0, r3, 0, 4//LBCO	r0.b0, CONST_IETREG, 0xC, 4. With LBCO it is a fast read.
 	AND		r0, r0, r3 //Maybe it can not be done because larger than 255. Implement module of power of 2 on the histogram period// Since the signals have a minimum period of 2 clock cycles and there are 4 combinations (Ch1, Ch2, Ch3, Ch4, NoCh) but with a long periodicity of for example 1024 we can get a value between 0 and 7
@@ -243,7 +241,16 @@ WAIT_FOR_EVENT: // At least dark counts will be detected so detections will happ
 	// Give some time - while doing operations
 	SUB 	r20, r20, 1 // Substract 1 to the exit counter
 	QBEQ 	FINISH, r20, 0 // When this exit counter reaches 0 (almost 10 seconds, it oculd be up to almost 20 seconds) exit the program
-	// Give some time - while doing operations
+PRECOINCZERO:
+	MOV		r0, r21 // Same window length for the zero reads
+	QBEQ	ENDCOINCZERO, r0, 1 // Window of 1: no extra zero reads
+COINCZEROLOOP:
+	SUB		r0, r0, 1
+	MOV		r23.w2, r30.w0 // Extra zero read, same layout as r16
+	MOV		r23.w0, r31.w0
+	AND		r16, r16, r23 // Stays 1 only if the pin was high in every zero read
+	QBNE	COINCZEROLOOP, r0, 0
+ENDCOINCZERO:
 	QBGT 	WAIT_FOR_EVENT, r16, 0 // Do not lose time with the below if all channels are not zero (very restrictive (but maybe good for coincidence)). If there is a faulty value/line always ON (this might render to 0 detections always)
 PRECOINCWIN:
 	MOV		r0, r21 // Load again the value of the window length
@@ -262,10 +269,6 @@ COINCWINLOOP:
 ENDCOINCWIN:
 	AND		r6, r6, r11 // Mask to make sure there are no other info
 	QBEQ 	WAIT_FOR_EVENT, r6, 0 // Do not lose time with the below if there are no detections
-//POSTZERO:	// Give another chance to detect a zero in teh falling edge to increase true counts (and even coincidences)// Remove condition for starting or ending with a 0
-//	MOV		r23.w2, r30.w0 // This wants to be zeros for edge detection to read the isolated ones in the other (bits 15 and 14) - also the time to read might be larger since using PRU1 pinouts. Limits the pulse rate to 50 MHz. Takes a lot of time and so it is skew with respect the bits from r31.// Remove condition for starting or ending with a 0
-//	MOV 	r23.w0, r31.w0 // This wants to be zeros for edge detection (bits 15, 14 and 7 to 0). // Remove condition for starting or ending with a 0
-//	AND		r16, r16, r23// Combine the two measurements. // Remove condition for starting or ending with a 0	
 COMBINATIONEDGE:
 	AND		r16, r16, r11 // Mask to make sure there are no other info// Remove condition for starting or ending with a 0
 	// Combining all reading pins - for isolated ones in the other (bits 15 and 14)
@@ -285,15 +288,6 @@ CHECKDET:
 RECORDDET:
 	// If the program reaches this point, at least one of the bits is high
 	LBBO	r5, r13, 0, 4 // Read the value of DWT_CYCNT. Very important to reduce jitter
-	MOV	r0, r24
-MERGEWIN:
-	LDI	r19, 0
-	MOV	r19.w0, r31.w0 // Sample the inputs again
-	AND	r19, r19, r11 // Keep only the channels of interest
-	AND	r19, r19, r16 // r16 is NOT(baseline) here, so only new rising edges remain
-	OR	r6, r6, r19 // Add them to the same tag
-	SUB	r0, r0, 1
-	QBNE	MERGEWIN, r0, 0
 TIMETAG:
 	// Faster Concatenated Time counter and Detection channels
 	SBCO 	r5, CONST_PRUSHAREDRAM, r1, 6 // Put contents of r5 and r6.w0 of DWT_CYCCNT into the address offset at r1.
