@@ -2119,8 +2119,11 @@ return 0; // all ok
 ///////////////////////////////////////////////////////////////////
 QTLAH::~QTLAH() {
 	// destructor
-	this->StopICPconnections();
-	this->threadRef.join();// Terminate the process thread
+	this->acquire(); // Wait until the worker finishes the request it is processing
+	this->m_exit(); // Tell the worker loop to leave (APPLICATION_EXIT, line 941)
+	this->release();
+	if (this->threadRef.joinable()){this->threadRef.join();}// Terminate the process thread
+	this->StopICPconnections(); // Close the connections only after the worker has stopped
 }
 
 } /* namespace nsQnetworkLayerAgentH */
