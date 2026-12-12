@@ -976,7 +976,7 @@ else{// server checks on the socket connection
 	socket_fd_conn=this->new_socketArray[this->socketReadIter];
 }
 
-if(this->ICPmanagementRead(socket_fd_conn,SockListenTimeusec)>0){this->m_start();} // Process the message
+if(this->ICPmanagementRead(socket_fd_conn,SockListenTimeusec)>0 and this->getState()!=APPLICATION_EXIT){this->m_start();} // Process the message, but never override the exit request
 
 // Update the socketReadIter
 this->socketReadIter++; // Variable to read each time a different socket
