@@ -58,7 +58,6 @@
 // r21 reserved for Coincidence window length
 
 // r22 is reserved for periodic offset and frequency correction
-// r23 is reserved for second try for zero detection in the edge detector
 
 //// If using IET timer (potentially adjusted to synchronization protocols)
 // We can use Constant table pointers C26
@@ -241,16 +240,6 @@ WAIT_FOR_EVENT: // At least dark counts will be detected so detections will happ
 	// Give some time - while doing operations
 	SUB 	r20, r20, 1 // Substract 1 to the exit counter
 	QBEQ 	FINISH, r20, 0 // When this exit counter reaches 0 (almost 10 seconds, it oculd be up to almost 20 seconds) exit the program
-PRECOINCZERO:
-	MOV		r0, r21 // Same window length for the zero reads
-	QBEQ	ENDCOINCZERO, r0, 1 // Window of 1: no extra zero reads
-COINCZEROLOOP:
-	SUB		r0, r0, 1
-	MOV		r23.w2, r30.w0 // Extra zero read, same layout as r16
-	MOV		r23.w0, r31.w0
-	AND		r16, r16, r23 // Stays 1 only if the pin was high in every zero read
-	QBNE	COINCZEROLOOP, r0, 0
-ENDCOINCZERO:
 	QBGT 	WAIT_FOR_EVENT, r16, 0 // Do not lose time with the below if all channels are not zero (very restrictive (but maybe good for coincidence)). If there is a faulty value/line always ON (this might render to 0 detections always)
 PRECOINCWIN:
 	MOV		r0, r21 // Load again the value of the window length
