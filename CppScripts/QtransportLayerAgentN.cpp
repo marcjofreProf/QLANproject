@@ -644,8 +644,10 @@ int QTLAN::ICPmanagementSend(int socket_fd_conn,char* IPaddressesSockets) {
 	}
 	// then stop the server socket
 	this->ICPmanagementCloseServer(this->socket_fdArray[0],this->new_socketArray[0]);
+	this->socket_fdArray[0]=-1;
+	this->socket_SendUDPfdArray[0]=-1;
+	this->new_socketArray[0]=-1;
 	// Update indicators
-	this->numberSessions=0;
 	return 0; // All OK
 }
 
