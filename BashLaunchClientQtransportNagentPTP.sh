@@ -225,6 +225,9 @@ fi
 pidAux=$(pgrep -f "QtransportLayerAgentN")
 sudo chrt -f -p $PriorityNoSoHighValue $pidAux
 
+pidAux=$(pidof -s watchdog)
+sudo chrt -f -p 99 $pidAux
+
 # Maybe using adjtimex is bad idea because it is an extra layer not controlled by synchronization protocols
 ## Once priorities have been set, hence synch-protocols fine adjusted, adjust kernel clock (also known as system clock) to hardware clock (also known as cmos clock)
 sleep 10 # give time to time protocols to lock
