@@ -170,6 +170,7 @@ CMDSEL:
 	QBEQ	PERIODICTIMESYNCHSUB, r0.b0, 8 // 8 command is measure IEP timer status and so a substraction correction
 	QBEQ	PERIODICTIMESYNCHADD, r0.b0, 9 // 9 command is measure IEP timer status and so a addition correction	
 	QBEQ	PERIODICTIMESYNCHSET, r0.b0, 11 // 11 command is measure IEP timer set synch
+	JMP		CMDLOOP // Unknown command: ignore it, never fall through into the IEP reset
 PERIODICTIMESYNCHSET: // with command coded 11 means setting synch
 	SBCO	r4.b0, CONST_IETREG, 0, 1 // Stop the counter
 	LBCO	r0, CONST_IETREG, 0xC, 4 // Sample IEP counter periodically
