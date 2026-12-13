@@ -289,7 +289,7 @@ int QTLAH::StopICPconnections() {
 		ICPmanagementCloseClient(this->socket_SendUDPfdArray[2]);
 		ICPmanagementCloseServer(this->socket_fdArray[0],this->new_socketArray[0]);
 		ICPmanagementCloseServer(this->socket_fdArray[1],this->new_socketArray[1]);
-		ICPmanagementCloseServer(this->socket_fdArray[1],this->new_socketArray[2]);
+		ICPmanagementCloseServer(this->socket_fdArray[2],this->new_socketArray[2]);
 	}
 	else{
 		if (string(this->SCmode[1])==string("dealer")){
@@ -308,6 +308,12 @@ int QTLAH::StopICPconnections() {
 
 		// then stop client connection to attached node
 		ICPmanagementCloseClient(this->socket_fdArray[0]);
+	}
+	// Mark the descriptors as closed, so they are never closed again by mistake
+	for (int iSock=0;iSock<3;iSock++){
+		this->socket_fdArray[iSock]=-1;
+		this->socket_SendUDPfdArray[iSock]=-1;
+		this->new_socketArray[iSock]=-1;
 	}
 	// Update indicators
 	this->numberSessions=0;

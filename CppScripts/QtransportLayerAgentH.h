@@ -52,9 +52,9 @@ private: // Variables/Objects
 	// IPaddressesSockets[3]: IP host other OpNet
 	// IPaddressesSockets[4]: IP host other OpNet
 	char SCmode[2][NumBytesBufferICPMAX] = {0}; // Variable to know if the host instance is working as server or client
-	int socket_fdArray[3]; // socket descriptor, an integer (like a file-handle)
-	int socket_SendUDPfdArray[3]; // socket descriptor, an integer (like a file-handle), for sending in UDP
-	int new_socketArray[3]; // socket between client and server, an integer. Created by the server.
+	int socket_fdArray[3]={-1,-1,-1}; // socket descriptor, an integer (like a file-handle)
+	int socket_SendUDPfdArray[3]={-1,-1,-1}; // socket descriptor, an integer (like a file-handle), for sending in UDP
+	int new_socketArray[3]={-1,-1,-1}; // socket between client and server, an integer. Created by the server.
 	char IPSocketsList[3][IPcharArrayLengthMAX]; // IP address where the socket descriptors are pointing to
 	// IPSocketsList[0]: IP node attached ConNet
 	// IPSocketsList[1]: IP host other OpNet
