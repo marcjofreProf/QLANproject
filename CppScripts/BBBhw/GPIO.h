@@ -211,7 +211,7 @@ private:// Variables
 	unsigned int ContCorr=4294967295; // By default very large (the maximum value of unsigned int), so that it never corrects
 	unsigned int ContCorrSign=static_cast<unsigned int>(((SynchTrigPeriod-SigONPeriod)-4.0-4.0)/2.0);
 	unsigned long TimeClockMarging=0;// In nanoseconds. If too large, it disastabilizes the timming performance. It has to be smaller than the SynchTrigPeriod
-	unsigned long TimePRUcommandDelay=250000;//250000;// In nanoseconds. If too large, it disastabilizes the timming performance. Very important parameter!!! When duration_FinalInitialMeasTrigAuxAvg properly set then is around 4000
+	unsigned long TimePRUcommandDelay=500000;//250000;// In nanoseconds. If too large, it disastabilizes the timming performance. Very important parameter!!! When duration_FinalInitialMeasTrigAuxAvg properly set then is around 4000
 	unsigned long long int TimeElpasedNow_time_as_count=0;
 	// PRU
 	static int mem_fd;
@@ -223,7 +223,7 @@ private:// Variables
 	int WaitTimeInterruptPRUShort=25000; // For the continuous periodic synchronization. VEry important to achieve good stability and accuracy.
 	// PRU timetagger
 	int retInterruptsPRU0;
-	int WaitTimeInterruptPRU0=7500000; //up to 20000000 with Simple TTG. In microseconds. Important to be larger than the exit counter (equivalent time) to not produce memory collisions when attemping to read with DDRdump)...
+	int WaitTimeInterruptPRU0=15000000; //up to 20000000 with Simple TTG. In microseconds. Important to be larger than the exit counter (equivalent time) to not produce memory collisions when attemping to read with DDRdump)...
 	//TimePoint TimePointClockNowPRU0;
 	//unsigned long long int TimeNow_time_as_countPRU0;	
 	//TimePoint FutureTimePointPRU0;
@@ -238,7 +238,7 @@ private:// Variables
 	unsigned int TTGcoincWinRegular=4; // Never ever less than 1! Coincidence window in regular operation (not synch). 1 = no window; each count adds about 25 ns
 	unsigned int NumQuBitsPerRun=1964; // Really defined in GPIO.h. Max 1964 for 12 input pins. 2048 for 8 input pins. Given the shared PRU memory size (discounting a 0x200 offset)
 	int retInterruptsPRU1;
-	int WaitTimeInterruptPRU1=7500000; // In microseconds. Signal generation
+	int WaitTimeInterruptPRU1=15000000; // In microseconds. Signal generation
 	//int WaitTimeToFutureTimePointPRU1=1000;// The internal PRU counter (as it is all programmed) can hold around 5s before overflowing. Hence, accounting for sending the command, it is reasonable to say that the timer should last 5s, not more otherwise the synch calculation error overflows as well and things go bad.
 	//TimePoint TimePointClockNowPRU1;
 	//unsigned long long int TimeNow_time_as_countPRU1;	
