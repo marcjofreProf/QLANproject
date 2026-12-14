@@ -41,6 +41,7 @@ using std::fstream;
 #define PulseFreq	1000 // Hz// Not used. Meant for external synchronization pulses (which it is what is wanted to avoid up to some extend)
 #define QuadNumChGroups 3 // There are three quad groups of emission channels and detection channels (which are treated independetly)
 // Num averages below is critical not to get system stall (since performing median averagins is very resource consuming)
+// Very important parameter. If it is not large enough, the timming jitter is too large for the link PID to work!
 #define NumSynchMeasAvgAux 	161 //81 // 161; // Num averages to compute the relative frequency difference. Better to be odd number. If too high, then the resources consumed by the node are too high (more than 10% of continuous CPU usage) and makes it stall
 #define ExtraNumSynchMeasAvgAux 	NumSynchMeasAvgAux // 191 // Averaging for computing current absolute time offset
 // The calculation of the relative frequency difference is important.

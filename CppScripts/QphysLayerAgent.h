@@ -150,6 +150,7 @@ private: //Variables/Instances
 	bool ApplyPIDOffsetContinuousCorrection=true; // Correct at the transmitter the instantaneous offset retrieved
 	double SplitEmitReceiverSmallOffsetDriftPerLink=0.0; // Splitting ratio between the effort of the emitter and receiver of constantly updating the synch values. The closer to 0 the more aggresive (more correction from the transmitter)
 	double EffectiveSplitEmitReceiverSmallOffsetDriftPerLink=SplitEmitReceiverSmallOffsetDriftPerLink; // Effective (if correction above certain threshold) Splitting ratio between the effort of the emitter and receiver of constantly updating the synch values. The closer to 0 the more aggresive (more correction from the transmitter)
+	// The actual implemented PID is already an interative part only (eventhough we use the P term; it is a integrator). Notice tough that if the P term is too large (maybe larger than 0.15) then swings might start to happen.
 	double SplitEmitReceiverSmallOffsetDriftPerLinkP=0.15; // Proportional values for the PID
 	double SplitEmitReceiverSmallOffsetDriftPerLinkI=0.0; // Integral values for the PID
 	double SplitEmitReceiverSmallOffsetDriftPerLinkD=0.0; // Derivative value for the PID
