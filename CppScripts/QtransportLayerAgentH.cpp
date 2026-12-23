@@ -573,6 +573,7 @@ else {// There might be at least one new message
 }
 else{valread = recv(socket_fd_conn, this->ReadBuffer,NumBytesBufferICPMAX,MSG_DONTWAIT);}
 }
+		if (valread<0 && (errno==EINTR || errno==EAGAIN)){return -1;}// Interrupted by a signal or no datagram available: not an error, do not exit the agent thread
 		//cout << "valread: " << valread << endl;
 		//cout << "Host message received: " << this->ReadBuffer << endl;
 if (valread <= 0){
