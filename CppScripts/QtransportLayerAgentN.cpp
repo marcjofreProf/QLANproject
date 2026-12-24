@@ -523,6 +523,7 @@ int QTLAN::ICPmanagementOpenServer(int& socket_fd,int& new_socket,char* IPaddres
 }
 else{valread = recv(socket_fd_conn, this->ReadBuffer,NumBytesBufferICPMAX,MSG_DONTWAIT);}
 }
+if (valread<0 && (errno==EINTR || errno==EAGAIN)){return -1;}// Interrupted by a signal or no datagram available: not an error, do not exit the node
         //cout << "Node message received: " << this->ReadBuffer << endl;
 if (valread <= 0) {
 	if (valread<0){
