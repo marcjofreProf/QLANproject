@@ -26,6 +26,8 @@ Agent script for Quantum network Layer
 
 using namespace std;
 
+static std::atomic<bool> StopAgentThreadQNLA{false}; // Tells the worker loop to leave
+
 namespace nsQnetworkLayerAgent {
 
 QNLA::QNLA() { // Constructor
@@ -188,8 +190,8 @@ return 0; // All ok
 
 QNLA::~QNLA() {
 // destructor
- this->threadRef.join();// Terminate the process thread
- this->QLLAagent.~QLLA(); // Destruct the instance of the below agent
+ StopAgentThreadQNLA.store(true); // Tell the worker loop to leave
+ if (this->threadRef.joinable()){this->threadRef.join();}// Terminate the process thread
 }
 
 int QNLA::NegotiateInitialParamsNode(){
@@ -213,7 +215,7 @@ return 0;// All OK
 void QNLA::AgentProcessRequestsPetitions(){// Check next thing to do
  this->NegotiateInitialParamsNode();
  bool isValidWhileLoop = true;
- while(isValidWhileLoop){
+  while(isValidWhileLoop and !StopAgentThreadQNLA.load()){
  	this->acquire();// Wait semaphore until it can proceed
  try{
    try {

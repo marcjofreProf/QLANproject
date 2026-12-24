@@ -1300,8 +1300,7 @@ return 0; // All ok
 QTLAN::~QTLAN() {
 // destructor
 	this->StopICPconnections(this->ParamArgc);
-	this->threadRef.join();// Terminate the process thread
-	this->QNLAagent.~QNLA(); // Destructor of the agent below
+	if (this->threadRef.joinable()){this->threadRef.join();}// Not started by main, so it may not be joinable
 }
 
 void QTLAN::AgentProcessRequestsPetitions(){// Check next thing to do
@@ -1427,7 +1426,7 @@ void QTLAN::AgentProcessRequestsPetitions(){// Check next thing to do
 		  	cout << "Exception caught" << endl;
 		  }
 		  QTLANagent.release();
-			if (signalReceivedFlag.load()){QTLANagent.~QTLAN();}// Destroy the instance
+			if (signalReceivedFlag.load()){QTLANagent.m_exit();}// Leave the main loop; the destructor runs once when main returns
 	        QTLANagent.RelativeNanoSleepWait((unsigned int)(WaitTimeAfterMainWhileLoop*(1.0+(float)rand()/(float)RAND_MAX)));// Wait a few microseconds for other processes to enter
     } // while
     cout << "Exiting the QtransportLayerAgentN" << endl;

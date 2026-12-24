@@ -44,6 +44,8 @@ Agent script for Quantum Physical Layer
 * directory for copyright and GNU GPLv3 license information.*/
 using namespace std;
 
+static std::atomic<bool> StopAgentThreadQPLA{false}; // Tells the worker loop to leave
+
 namespace nsQphysLayerAgent {
 QPLA::QPLA() {// Constructor
 	PRUGPIO.InitAgentProcess();// Initialize thread of the agent below
@@ -1353,7 +1355,7 @@ int QPLA::SmallDriftContinuousCorrection(char* CurrentEmitReceiveHostIPaux){// E
 				  }
 
 				  // Implement PID
-				  SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]+=SmallOffsetDriftAux; // Integral value of the PID
+				  SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]-=SmallOffsetDriftAux; // Integral value of the PID. What out because the P term already implements an integrator
 				  if (LLIMultFactorEffSynchPeriod==4){// When using histogram analysis
 						if (SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]<0){
 							SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple]=-((LLIMultFactorEffSynchPeriod*LLIHistPeriodicityHalfAux-SmallOffsetDriftPerLinkError[iQuadChIter][CurrentSpecificLinkMultiple])%(LLIMultFactorEffSynchPeriod*LLIHistPeriodicityAux)-(LLIMultFactorEffSynchPeriod*LLIHistPeriodicityHalfAux));
@@ -2310,8 +2312,8 @@ outGPIO->streamOutClose();
 inGPIO->streamInClose();
 */
 //delete PRUGPIO; // Destructor for the PRUGPIO instance
-this->threadRef.join();// Terminate the process thread
-this->PRUGPIO.~GPIO(); // Destruct the instance of the below layer
+StopAgentThreadQPLA.store(true); // Tell the worker loop to leave
+if (this->threadRef.joinable()){this->threadRef.join();}// Terminate the process thread
 }
 
 int QPLA::NegotiateInitialParamsNode(){
@@ -2340,7 +2342,7 @@ void QPLA::AgentProcessRequestsPetitions(){// Check next thing to do
 	//this->NegotiateInitialParamsNode();
 
 	bool isValidWhileLoop = true;
-	while(isValidWhileLoop){
+		while(isValidWhileLoop and !StopAgentThreadQPLA.load()){
 		this->acquire();// Wait semaphore until it can proceed
 		try{
 			try {   	
