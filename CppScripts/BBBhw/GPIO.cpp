@@ -443,6 +443,15 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 					cout << "PRU0 interrupt poll error" << endl;
 				}*/
 
+				if (retInterruptsPRU1<=0){// PRU1 did not answer in time: pru1dataMem_int[2] is stale, do not use it as a time sample
+					this->ManualSemaphoreExtra=false;
+					this->ManualSemaphore=false;
+					this->release();
+					this->NextSynchPRUcorrection=0;
+					this->NextSynchPRUcommand=static_cast<unsigned int>(10);
+					goto SkipInvalidSynchSample;
+				}
+
 				//pru1dataMem_int[2]// Current IEP timer sample
 				//pru1dataMem_int[3]// Correction to apply to IEP timer
 				this->PRUcurrentTimerValWrap=static_cast<double>(pru1dataMem_int[2]);
@@ -648,6 +657,8 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 				read(tfd,&TimerExpirations,sizeof(TimerExpirations));
 			}
 		}
+		
+		SkipInvalidSynchSample:;
 		
 		// Information
 		if (this->ResetPeriodicallyTimerPRU1 and (this->iIterPRUcurrentTimerVal%(8192*NumSynchMeasAvgAux)==0) and this->iIterPRUcurrentTimerValSynchLong>NumSynchMeasAvgAux){

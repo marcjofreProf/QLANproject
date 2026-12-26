@@ -1148,6 +1148,7 @@ int QPLA::ThreadSimulateReceiveQubit(){
 	this->LinearRegressionQuBitFilter();// Retrieve raw detected qubits and channel tags
 	//cout << "Completed LinearRegressionQuBitFilter...to be commented" << endl;
 	this->PurgeExtraordinaryTimePointsNodes();
+	this->TimeTaggsNormalizedQPLA=false;// New acquisition loaded: its time taggs are not yet referenced to the normalization value
 	this->RunThreadSimulateReceiveQuBitFlag=true;//enable again that this thread can again be called
 	//cout << "Completed PurgeExtraordinaryTimePointsNodes...to be commented" << endl;
 	this->release();
@@ -1514,14 +1515,16 @@ if (FirstQPLACalcStats==true){// First time. Hence, acquire the normalization va
 FirstQPLAtimeTagNorm=FirstQPLAtimeTagNorm/(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux))*(static_cast<long long int>(MultFactorEffSynchPeriodQPLA*HistPeriodicityAux));
 
 //Actual normalization of Time taggs to the normalization value
-for(int iQuadChIter=0;iQuadChIter<QuadNumChGroups;iQuadChIter++){
-	if(RawTotalCurrentNumRecordsQuadCh[iQuadChIter]>0){
-    for (unsigned int i=0;i<RawTotalCurrentNumRecordsQuadCh[iQuadChIter];i++){
-    	TimeTaggs[iQuadChIter][i]=static_cast<unsigned long long int>(static_cast<long long int>(TimeTaggs[iQuadChIter][i])-FirstQPLAtimeTagNorm);
-    }
-  }
+if (this->TimeTaggsNormalizedQPLA==false){// Only once per acquisition: a repeated request would subtract the normalization value again
+	for(int iQuadChIter=0;iQuadChIter<QuadNumChGroups;iQuadChIter++){
+		if(RawTotalCurrentNumRecordsQuadCh[iQuadChIter]>0){
+	    for (unsigned int i=0;i<RawTotalCurrentNumRecordsQuadCh[iQuadChIter];i++){
+	    	TimeTaggs[iQuadChIter][i]=static_cast<unsigned long long int>(static_cast<long long int>(TimeTaggs[iQuadChIter][i])-FirstQPLAtimeTagNorm);
+	    }
+	  }
+	}
+	this->TimeTaggsNormalizedQPLA=true;
 }
-
 // Check that we now exceed the QuBits buffer size
 if (SimulateNumStoredQubitsNodeAux>NumQubitsMemoryBuffer){SimulateNumStoredQubitsNodeAux=NumQubitsMemoryBuffer;}
 

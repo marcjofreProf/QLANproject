@@ -106,6 +106,7 @@ private: //Variables/Instances
 	bool RunThreadAcquireSimulateNumStoredQubitsNode=true;
 	bool FirstQPLACalcStats=true; // Data analytics about timetags are referenced to common tag for easiness to transfer the data to the application layer. How it is done, different nodes are comparable
 	long long int FirstQPLAtimeTagNorm=0;// Normalization value of time taggs for the Stats
+	bool TimeTaggsNormalizedQPLA=false;// True once the time taggs of the current acquisition are referenced to FirstQPLAtimeTagNorm
 	// Periodic signal histogram analysis
 	unsigned long long int OldLastTimeTagg=0;
 	// Above agents passed values to this agent
