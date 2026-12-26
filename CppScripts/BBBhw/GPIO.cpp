@@ -17,6 +17,7 @@ Script for PRU real-time handling
 #include<cstdio>
 #include<fcntl.h>
 #include<unistd.h>
+#include<sys/stat.h> // mkdir, for the folder of the timing log
 #include<sys/epoll.h>
 #include<thread>
 #include<pthread.h>
@@ -358,10 +359,11 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 		exit(EXIT_SUCCESS);
 	}
 	int duration_FinalInitialMeasTrig=2*ApproxInterruptTime;
-	if (SynchTimingLogEnable){// Timing log for the analysis of the control plane timing
+	if (SynchTimingLogEnable){// Timing log for the analysis of the control plane timing. Rewritten each time the node starts
+		mkdir(SynchTimingLogPATH, 0775);// Create the folder if it does not exist (no effect if it exists)
 		char HostNameAux[64]={0};
 		gethostname(HostNameAux,sizeof(HostNameAux)-1);
-		std::string SynchTimingLogName=std::string(SynchTimingLogPATH)+"SynchTimingLog_"+std::string(HostNameAux)+"_"+std::to_string(std::chrono::duration_cast<std::chrono::seconds>(Clock::now().time_since_epoch()).count())+".csv";
+		std::string SynchTimingLogName=std::string(SynchTimingLogPATH)+"SynchTimingLog_"+std::string(HostNameAux)+".csv";
 		this->SynchTimingLog.open(SynchTimingLogName, std::ios::out | std::ios::trunc);
 		if (this->SynchTimingLog.is_open()){this->SynchTimingLog << "iter,t_scheduled_ns,latency_ns,pru_offset_ns,pru_offset_avg_ns\n";}
 		else{cout << "GPIO::PRUsignalTimerSynchJitterLessInterrupt could not open " << SynchTimingLogName << endl;}
