@@ -336,6 +336,7 @@ struct timespec GPIO::SetWhileWait(){
 	    its.it_value.tv_sec=(int)((TimePointClockCurrentFinal_time_as_count-static_cast<long long int>(duration_FinalInitialMeasTrigAuxAvg))/((long)1000000000)); // Initial expiration
 		its.it_value.tv_nsec=(long)((TimePointClockCurrentFinal_time_as_count-static_cast<long long int>(duration_FinalInitialMeasTrigAuxAvg))%(long)1000000000);
 
+		this->duration_FinalInitialMeasTrigAuxAvgUsed=duration_FinalInitialMeasTrigAuxAvg;// Advance applied to this wake up
 		timerfd_settime(this->tfd, TFD_TIMER_ABSTIME, &its, NULL);
 
 		// Watch timefd file descriptor
@@ -513,7 +514,7 @@ int GPIO::PRUsignalTimerSynchJitterLessInterrupt(){
 					duration_FinalInitialCountAuxArrayAvgInitial=static_cast<double>(duration_FinalInitialMeasTrigAuxAvg);
 				}
 				else{
-					duration_FinalInitialMeasTrig=static_cast<int>(std::chrono::duration_cast<std::chrono::nanoseconds>(this->TimePointClockSendCommandFinal-this->TimePointClockCurrentSynchPRU1future).count());
+					duration_FinalInitialMeasTrig=static_cast<int>(std::chrono::duration_cast<std::chrono::nanoseconds>(this->TimePointClockSendCommandFinal-this->TimePointClockCurrentSynchPRU1future).count())+this->duration_FinalInitialMeasTrigAuxAvgUsed;// Latency from the instant the timer was set to wake (avoids the feedback of the advance)
 					//cout << "GPIO::duration_FinalInitialMeasTrig: " << duration_FinalInitialMeasTrig << endl;
 					duration_FinalInitialCountAux=static_cast<double>(duration_FinalInitialMeasTrig);// This final value achieved is subtracted in the absolute time synch readings
 					this->duration_FinalInitialMeasTrigAuxArray[TrigAuxIterCount%NumSynchMeasAvgAux]=duration_FinalInitialMeasTrig;

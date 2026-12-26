@@ -48,7 +48,7 @@ using std::fstream;
 // The periodic checking is every 100000000, where the relative frequency calculation is done every fraction of NumSynchMeasAvgAux. There is a trade-off between not taking to long to calculate the relative frequency edifference because then we are probably exceeding the IEP counter range, but we want it to be long enough to produce little error in the calculation. Furthermore, there is an averaging of different calculation sof the relative frequency difference.
 #define ExtraExtraNumSynchMeasAvgAux 	NumSynchMeasAvgAux // 161 Averaging for computing current relative frequency diference.
 // Timing log of the periodic PRU synchronization (interrupt latency and PRU timer offset), for the analysis of the control plane timing
-#define SynchTimingLogEnable false // true: write the timing log file; false: nothing is written
+#define SynchTimingLogEnable true // true: write the timing log file; false: nothing is written
 #define SynchTimingLogPATH "../GeneratedDataPythonJupyter/" // Folder of the timing log (created if it does not exist)
 #define SynchTimingLogFlushBytes 32768 // Size of the buffer written to the file at once (about one minute of samples)
 
@@ -211,6 +211,7 @@ private:// Variables
 	//int duration_FinalInitialMeasTrigAux=0;
 	int duration_FinalInitialMeasTrigAuxArray[MaxNumPulses]={0}; // Zeroed when creating the instance
 	int duration_FinalInitialMeasTrigAuxAvg=0;
+	int duration_FinalInitialMeasTrigAuxAvgUsed=0; // Advance of the wake up applied in the current iteration
 	unsigned long long int TrigAuxIterCount=0;
 	// Trigger Signal and Timetagging methods
 	int SynchRem=0;
