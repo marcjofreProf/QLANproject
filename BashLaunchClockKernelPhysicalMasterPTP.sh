@@ -20,6 +20,12 @@ sudo systemctl stop haveged
 #sudo sysctl kernel.sched_rt_runtime_us=-1
 #sudo sysctl kernel.timer_migration=0
 
+# Disable the deep CPU idle states (mpu_gate, 130 us wake up latency), keeping only WFI (state0), so the interrupt latency has a single mode
+for s in /sys/devices/system/cpu/cpu0/cpuidle/state*; do
+  [ "$(basename $s)" != "state0" ] && echo 1 | sudo tee $s/disable > /dev/null
+done
+echo "CPU idle states: $(for s in /sys/devices/system/cpu/cpu0/cpuidle/state*; do echo -n "$(cat $s/name)=$([ $(cat $s/disable) = 1 ] && echo off || echo on) "; done)"
+
 # Function to check for real-time kernel
 is_rt_kernel() {
   kernel_version=$(uname -r) # Get the kernel version
