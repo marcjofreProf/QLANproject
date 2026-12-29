@@ -42,7 +42,7 @@ using std::fstream;
 #define QuadNumChGroups 3 // There are three quad groups of emission channels and detection channels (which are treated independetly)
 // Num averages below is critical not to get system stall (since performing median averagins is very resource consuming)
 // Very important parameter. If it is not large enough, the timming jitter is too large for the link PID to work!
-#define NumSynchMeasAvgAux 	161 //81 // 161; // Num averages to compute the relative frequency difference. Better to be odd number. If too high, then the resources consumed by the node are too high (more than 10% of continuous CPU usage) and makes it stall
+#define NumSynchMeasAvgAux 	121 //81 // 161; // Num averages to compute the relative frequency difference. Better to be odd number. If too high, then the resources consumed by the node are too high (more than 10% of continuous CPU usage) and makes it stall
 #define ExtraNumSynchMeasAvgAux 	NumSynchMeasAvgAux // 191 // Averaging for computing current absolute time offset
 // The calculation of the relative frequency difference is important.
 // The periodic checking is every 100000000, where the relative frequency calculation is done every fraction of NumSynchMeasAvgAux. There is a trade-off between not taking to long to calculate the relative frequency edifference because then we are probably exceeding the IEP counter range, but we want it to be long enough to produce little error in the calculation. Furthermore, there is an averaging of different calculation sof the relative frequency difference.
@@ -243,7 +243,7 @@ private:// Variables
 	// For the synchronization protocol (at the begging or during operation) it sets the timetagging window to 1 for maximum synchronization resolution.
 	// Account that the effective value of the coincidence time window doubles because in the PRU it takes to clock cycles
 	unsigned int TTGcoincWin=1; // Whatch out because it can add glitches and rebounces in other channels. // Minimum value 1 (if 1, no coincidence window applied). It is the number of passes (trials). Whatch out, it introduces temporal timetagging jitter.
-	unsigned int TTGcoincWinRegular=4; // Never ever less than 1! Coincidence window in regular operation (not synch). 1 = no window; each count adds about 25 ns
+	unsigned int TTGcoincWinRegular=3; // Never ever less than 1! Coincidence window in regular operation (not synch). 1 = no window; each count adds about 25 ns
 	unsigned int NumQuBitsPerRun=1964; // Really defined in GPIO.h. Max 1964 for 12 input pins. 2048 for 8 input pins. Given the shared PRU memory size (discounting a 0x200 offset)
 	int retInterruptsPRU1;
 	int WaitTimeInterruptPRU1=15000000; // In microseconds. Signal generation
