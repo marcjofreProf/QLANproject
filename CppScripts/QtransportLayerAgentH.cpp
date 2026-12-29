@@ -1575,9 +1575,11 @@ int QTLAH::WaitUntilActiveActionFreePreLock(char* ParamsCharArrayArg, int nChara
 		//this->RelativeNanoSleepWait((unsigned long long int)(50000+150000*(unsigned long long int)(WaitTimeAfterMainWhileLoop*(1.0+(float)rand()/(float)RAND_MAX))));
 		this->acquire();
 		//cout << "Host " << this->IPaddressesSockets[2] << " Entered acquire 1" << endl;
-		// Force initial status
-		HostsActiveActionsFree[0]=true;// This host blocked
-		BusyAttachedNode=false; // Set it already as busy
+		// Force initial status, unless this host is currently blocked for another host (that grant must not be wiped)
+		if (string(InfoRemoteHostActiveActions[0])==string("") or string(InfoRemoteHostActiveActions[0])==string(this->IPaddressesSockets[2])){
+			HostsActiveActionsFree[0]=true;// This host blocked
+			BusyAttachedNode=false; // Set it already as busy
+		}
 		//
 		bool FirstPassAux=true;
 		AchievedAttentionParticularHosts=false;
