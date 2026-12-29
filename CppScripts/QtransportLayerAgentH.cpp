@@ -883,7 +883,7 @@ int QTLAH::RegularCheckToPerform(){
 	{
 		iIterPeriodicBlockTimer=0; // Reset value
 	}
-	if (iIterPeriodicBlockTimer>MaxiIterPeriodicBlockTimer and HostsActiveActionsFree[0]==false){// Try to unblock itself
+	if (iIterPeriodicBlockTimer>(unsigned long long int)(1200.0e9/(1.5*(double)WaitTimeAfterMainWhileLoop)) and HostsActiveActionsFree[0]==false){// Try to unblock itself after about 1200 s (20 min) of continuous block, independent of WaitTimeAfterMainWhileLoop
 		// Send unblock signals
 		cout << "Host " << this->IPaddressesSockets[2] << " will unblock itself since to much time blocked" << endl;
 		int nChararray=NumConnectedHosts;
@@ -1109,15 +1109,31 @@ try{
 							HostsActiveActionsFree[0]=true; // Set the host as free
 							BusyAttachedNode=false; // Set the node already as not busy
 						}
-					}
-					else{// Either the message is not from the current active hosts or there is no active host, or it is a response for this host
+						else if (string(Payload)==string("Block")){// Repeated Block from the host that already holds this host (e.g. it restarted): answer again that it is blocked for it
+							char ParamsCharArray[NumBytesBufferICPMAX] = {0};
+							strcpy(ParamsCharArray,IPorg);// Send to what was the origin
+							strcat(ParamsCharArray,",");
+							strcat(ParamsCharArray,IPdest);// From what was the origin
+							strcat(ParamsCharArray,",");
+							strcat(ParamsCharArray,"Operation");
+							strcat(ParamsCharArray,",");
+							strcat(ParamsCharArray,Command);
+							strcat(ParamsCharArray,",");
+							strcat(ParamsCharArray,"true");
+							strcat(ParamsCharArray,",");// Very important to end the message
+							this->ICPdiscoverSend(ParamsCharArray);
+						}
+						}
+						else{// Either the message is not from the current active hosts ...
 						if (string(Payload)==string("true") or string(Payload)==string("false")){// Response from another host
-							if (string(Payload)==string("true")){HostsActiveActionsFree[1+NumAnswersOtherHostsActiveActionsFree]=false;}// Mark it as Block
-							else{HostsActiveActionsFree[1+NumAnswersOtherHostsActiveActionsFree]=true;}
-							NumAnswersOtherHostsActiveActionsFree++;// Update value
+							if (NumAnswersOtherHostsActiveActionsFree<NumConnectedHosts){// Ignore late or duplicate answers beyond the expected ones
+								if (string(Payload)==string("true")){HostsActiveActionsFree[1+NumAnswersOtherHostsActiveActionsFree]=false;}// Mark it as Block
+								else{HostsActiveActionsFree[1+NumAnswersOtherHostsActiveActionsFree]=true;}
+								NumAnswersOtherHostsActiveActionsFree++;// Update value
+							}
 							//cout << "Response HostAreYouFree IPorg " << IPorg << " to IPdest " << IPdest <<": " << Payload << endl;
 						}
-						else if (HostsActiveActionsFree[0]==true and string(Payload)==string("Block") and GPIOnodeHardwareSynched==true and BusyAttachedNode==false){// Block
+						else if (HostsActiveActionsFree[0]==true and IterHostsActiveActionsFreeStatus==0 and string(Payload)==string("Block") and GPIOnodeHardwareSynched==true and BusyAttachedNode==false){// Block
 							strcpy(InfoRemoteHostActiveActions[0],IPorg);// Copy the identification of the host
 							strcpy(InfoRemoteHostActiveActions[1],"Block");// Set status to Preventive
 							HostsActiveActionsFree[0]=false; // Set the host as not free
@@ -1137,7 +1153,7 @@ try{
 							//cout << "Operation HostAreYouFree Preventive" << endl;	
 							this->ICPdiscoverSend(ParamsCharArray);
 						}
-						else if ((HostsActiveActionsFree[0]==false or GPIOnodeHardwareSynched==false or BusyAttachedNode==true) and string(Payload)==string("Block")){// Not free. Respond that not free (either because not free, or not finalized with synchronizations)
+						else if ((HostsActiveActionsFree[0]==false or IterHostsActiveActionsFreeStatus!=0 or GPIOnodeHardwareSynched==false or BusyAttachedNode==true) and string(Payload)==string("Block")){// Not free. ... Respond that not free (either because not free, or not finalized with synchronizations)
 							// Respond with message saying that not available
 							// Respond with message saying that available
 							char ParamsCharArray[NumBytesBufferICPMAX] = {0};
@@ -1636,7 +1652,7 @@ int QTLAH::WaitUntilActiveActionFreePreLock(char* ParamsCharArrayArg, int nChara
 			//	this->RelativeNanoSleepWait((unsigned long long int)(WaitTimeAfterMainWhileLoop));// Wait a few nanoseconds for other processes to enter
 			//}
 			//cout << "Host " << this->IPaddressesSockets[2] << " Exited While 2" << endl;
-			if (AchievedAttentionParticularHosts=true or (HostsActiveActionsFree[0]==true and GPIOnodeHardwareSynched==true and GPIOnodeNetworkSynched==true and BusyAttachedNode==false and NumPassesCheckBlockAux<MaxNumPassesCheckBlockAux)){//string(InfoRemoteHostActiveActions[0])==string(this->IPaddressesSockets[2]) or string(InfoRemoteHostActiveActions[0])==string("\0")){
+			if (AchievedAttentionParticularHosts==true or (HostsActiveActionsFree[0]==true and GPIOnodeHardwareSynched==true and GPIOnodeNetworkSynched==true and BusyAttachedNode==false and NumPassesCheckBlockAux<MaxNumPassesCheckBlockAux)){//string(InfoRemoteHostActiveActions[0])==string(this->IPaddressesSockets[2]) or string(InfoRemoteHostActiveActions[0])==string("\0")){
 				//cout << "Host " << this->IPaddressesSockets[2] << " Entering WaitUntilActiveActionFree" << endl;
 				this->WaitUntilActiveActionFree(ParamsCharArrayArg,nChararray);
 			}
@@ -1905,7 +1921,7 @@ return false; // all ok
 }
 
 int QTLAH::UnBlockYouFreeRequestToParticularHosts(char* ParamsCharArrayArg, int nChararray){
-int numForstEquivalentToSleep=2000;//100: Equivalent to 1 seconds# give time to other hosts to enter
+int numForstEquivalentToSleep=(int)(1.0e9/(double)WaitTimeAfterMainWhileLoop);// About 1 s of draining pending messages before sending the UnBlock, independent of WaitTimeAfterMainWhileLoop
 	for (int i=0;i<numForstEquivalentToSleep;i++){
 		this->ICPConnectionsCheckNewMessages(SockListenTimeusecStandard); // This function has some time out (so will not consume resources of the node)
 		//cout << "this->getState(): " << this->getState() << endl;
